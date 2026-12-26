@@ -1,0 +1,6 @@
+{
+  "uuid": "capture@framma.dev",
+  "name": "Capture",
+  "description": "Flash-free screenshots and a floating thumbnail for the Capture app",
+  "shell-version": ["46"]
+}
