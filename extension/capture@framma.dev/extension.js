@@ -63,7 +63,10 @@ export default class CaptureExtension extends Extension {
 
     disable() {
         // Also reached when the screen locks, so a recording never outlives it.
-        this._stopRecording().catch(logError);
+        if (this._recording?.path)
+            this._stopRecording().catch(logError);
+        else
+            this._endRecording(); // cancels a recording that is still starting
         this._dismiss();
         this._dbus.unexport();
         this._dbus = null;
@@ -154,8 +157,10 @@ export default class CaptureExtension extends Extension {
         const recording = {path: null};
         this._recording = recording;
 
-        this._screencast ??= new ScreencastProxy(
-            Gio.DBus.session, 'org.gnome.Shell.Screencast', '/org/gnome/Shell/Screencast');
+        this._screencast ??= await this._connectScreencast();
+        // The screen may have locked while the recorder was starting.
+        if (this._recording !== recording)
+            return;
         recording.errorId = this._screencast.connectSignal('Error', (_p, _s, [, message]) => {
             this._endRecording();
             Main.notifyError('Recording stopped', message);
@@ -176,8 +181,22 @@ export default class CaptureExtension extends Extension {
             options);
         if (!success)
             throw new Error('GNOME could not start the recording');
+        if (this._recording !== recording) {
+            await this._screencast.StopScreencastAsync();
+            return;
+        }
         recording.path = path;
         this._showIndicator();
+    }
+
+    // Must not block: the recorder calls back into the shell while it starts,
+    // so a synchronous proxy deadlocks the desktop until D-Bus times out.
+    _connectScreencast() {
+        return new Promise((resolve, reject) => {
+            new ScreencastProxy(
+                Gio.DBus.session, 'org.gnome.Shell.Screencast', '/org/gnome/Shell/Screencast',
+                (proxy, error) => error ? reject(error) : resolve(proxy));
+        });
     }
 
     async _stopRecording() {
