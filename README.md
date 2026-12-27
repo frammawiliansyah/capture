@@ -10,14 +10,41 @@ A screenshot tool for GNOME on Wayland, modelled on the macOS screenshot experie
 
 ## Requirements
 
-GNOME Shell 46, `libgtk-4-dev`, `wl-clipboard`, `libnotify-bin` and a Rust toolchain.
+- GNOME Shell 46 on Wayland (for example Ubuntu 24.04)
+- Rust 1.92 or newer, from [rustup.rs](https://rustup.rs). The Rust in the Ubuntu archive is too old.
+- git
 
 ## Install
 
+    git clone https://github.com/frammawiliansyah/capture.git
+    cd capture
     ./install.sh
 
-Log out and back in once so GNOME Shell loads the extension. Without the extension
-Capture still works through the desktop portal, with a screen flash and no thumbnail.
+Then log out and back in once so GNOME Shell loads the extension.
+
+The installer asks for `sudo` only if system packages are missing. It builds
+Capture into `~/.local/bin`, installs the GNOME Shell extension and adds these
+shortcuts:
+
+| Shortcut | Action |
+| --- | --- |
+| Shift+Super+3 | Capture the whole screen |
+| Shift+Super+4 | Capture a region |
+| Shift+Super+5 | Record the screen |
+| Ctrl+Shift+Super+3 | Whole screen to clipboard only |
+| Ctrl+Shift+Super+4 | Region to clipboard only |
+
+On Ubuntu it also turns off the Dock shortcuts for Shift+Super+3, 4 and 5.
+A shortcut that is already used by another custom binding is left alone.
+Run `./install.sh --no-shortcuts` to skip all of this.
+
+To update, run `git pull && ./install.sh`, then log out and back in.
+
+## Uninstall
+
+    ./uninstall.sh
+
+Your screenshots and recordings are kept.
 
 ## Usage
 
@@ -28,12 +55,6 @@ Capture still works through the desktop portal, with a screen flash and no thumb
     capture edit FILE annotate an image
 
 Add `--clip` to copy to the clipboard without writing a file.
-
-To bind shortcuts, open Settings, Keyboard, Custom Shortcuts and use the full path,
-for example `/home/you/.local/bin/capture area`. Ubuntu Dock already uses
-Shift+Super+number, so free those first if you want them:
-
-    gsettings set org.gnome.shell.extensions.dash-to-dock app-shift-hotkey-4 "[]"
 
 Recordings are saved as WebM in `~/Videos/Screencasts`. Stop with the timer in the
 top bar or by running `capture record` again. Recording needs the extension.
@@ -50,8 +71,20 @@ top bar or by running `capture record` again. Recording needs the extension.
 
 Pixelated text can sometimes be recovered. Crop secrets out when it matters.
 
+Without the extension Capture still takes screenshots through the desktop
+portal, with a screen flash and no thumbnail.
+
+## Known limitations
+
+- Only GNOME Shell 46 is supported.
+- On multiple monitors with different scale factors, region selection may be off.
+
 ## Security note
 
 GNOME does not let applications capture the screen silently. The extension offers that
 to the Capture binary only, identified by the path of the calling process. Any program
 able to replace `~/.local/bin/capture` could use it.
+
+## License
+
+[MIT](LICENSE)

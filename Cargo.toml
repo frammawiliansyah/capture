@@ -2,6 +2,10 @@
 name = "capture"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.92"
+description = "macOS style screenshot and screen recording for GNOME on Wayland"
+license = "MIT"
+repository = "https://github.com/frammawiliansyah/capture"
 
 [dependencies]
 cairo-rs = { version = "0.22.11", features = ["png"] }
